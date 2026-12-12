@@ -1,0 +1,37 @@
+{
+  "name": "Hello-App-Source",
+  "apps": [
+    {
+      "name": "植物大战僵尸杂交版",
+      "bundleIdentifier": "com.xiaozhu.pvzhv",
+      "developerName": "Dey410",
+      "localizedDescription": "植物大战僵尸杂交版 · Dey410/PvZ-Hybrid-For-iOS",
+      "versions": [
+        {
+          "version": "0.31.0.0",
+          "date": "2026-10-23",
+          "downloadURL": "https://github.com/Dey410/PvZ-Hybrid-For-iOS/releases/download/v0.31/PVZHybrid-ios-0.31-release-20261023.1-unsigned.ipa",
+          "size": 522043902,
+          "minOSVersion": "15.0",
+          "localizedDescription": "[iOS/Mac]植物大战僵尸杂交版v0.31同步更新\n更新公告见官方"
+        }
+      ]
+    },
+    {
+      "name": "看剧 AI",
+      "bundleIdentifier": "com.h5.shell.aimovie.kanju",
+      "developerName": "kanju.ai",
+      "localizedDescription": "看剧 AI · kanju.ai",
+      "versions": [
+        {
+          "version": "1.0.26",
+          "date": "2026-10-24",
+          "downloadURL": "https://eliteres.fanruan.com/office/2026/10/24/212738ce-9417-4e89-9cc2-8e5580b497c7.ipa",
+          "size": 5018006,
+          "minOSVersion": "13.0",
+          "localizedDescription": "本次更新主要优化了以下内容：\n\n1. 优化综艺选集、换源体验\n2. 新增离线历史记录，封面续播卡片\n3. 优化播放续播体验 优化并修复了一些已知 Bug，提升整体使用体验"
+        }
+      ]
+    }
+  ]
+}

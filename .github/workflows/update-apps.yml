@@ -1,0 +1,42 @@
+name: Update apps
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['sync.py', '.github/workflows/update-apps.yml']
+permissions:
+  contents: write
+concurrency:
+  group: release-sync
+  cancel-in-progress: false
+jobs:
+  update:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - run: python3 sync.py
+      - run: python3 -m unittest -v
+      - name: Verify independent upstreams
+        id: feeds
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          failed=0
+          for bundle in $(python3 -c 'import sync; print(*sync.CATALOG)'); do
+            python3 sync.py --update --only "$bundle" || failed=1
+          done
+          echo "failed=$failed" >> "$GITHUB_OUTPUT"
+      - run: python3 sync.py
+      - name: Publish only validated metadata
+        run: |
+          git add -- source.json releases.json
+          if git diff --cached --quiet; then exit 0; fi
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Update verified releases'
+          git push origin HEAD:main
+      - name: Report rejected upstreams
+        if: steps.feeds.outputs.failed == '1'
+        run: exit 1
