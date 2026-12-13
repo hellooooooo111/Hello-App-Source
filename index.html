@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hello-App-Source</title>
+<style>
+body{font:18px/1.6 system-ui,sans-serif;background:#f4f6fb;color:#142335;max-width:680px;margin:8vh auto;padding:24px}
+h1{font-size:30px}a{color:#1454bf}button,.primary{display:inline-block;background:#1454bf;color:white;border:0;border-radius:12px;padding:14px 20px;font:inherit;text-decoration:none}
+input{box-sizing:border-box;width:100%;padding:12px;border:1px solid #aeb8c9;border-radius:8px;font:14px monospace}li{margin:8px 0}
+</style>
+<h1>Hello-App-Source</h1>
+<p>请在 iPad 的 Safari 打开此页。应用源提供官方 IPA 的版本和下载地址，签名与更新由 AltLoad 在设备上处理。</p>
+<p><a id="open" class="primary">在 AltLoad 中添加应用源</a></p>
+<p>打开 AltLoad 后，请确认添加。若系统没有打开应用，可复制下方地址，在 AltLoad 的 Sources 中添加。</p>
+<input id="url" readonly aria-label="应用源订阅地址">
+<p><button id="copy">复制订阅地址</button> <span id="feedback" role="status"></span></p>
+<h2>当前应用</h2><ul id="apps"><li>正在获取已核验的发布信息</li></ul>
+<p>添加应用源不会自动安装或覆盖应用。更新前应保留原应用数据备份。</p>
+<p><a href="https://github.com/hellooooooo111/Hello-App-Source">查看发布来源及工作流</a></p>
+<script>
+const source='https://raw.githubusercontent.com/hellooooooo111/Hello-App-Source/refs/heads/main/source.json';
+document.querySelector('#url').value=source;
+document.querySelector('#open').href='altload://source?url='+encodeURIComponent(source);
+document.querySelector('#copy').onclick=async()=>{
+ try{await navigator.clipboard.writeText(source);document.querySelector('#feedback').textContent='已复制'}
+ catch{document.querySelector('#url').select();document.querySelector('#feedback').textContent='请长按地址复制'}
+};
+fetch(source,{cache:'no-store'}).then(r=>{if(!r.ok)throw Error();return r.json()}).then(data=>{
+ const list=document.querySelector('#apps');list.replaceChildren();
+ for(const app of data.apps){const li=document.createElement('li');li.textContent=app.name+' · '+app.versions[0].version;list.append(li)}
+}).catch(()=>{document.querySelector('#apps').textContent='暂时无法读取发布信息，请稍后刷新此页。'});
+</script>
+</html>
