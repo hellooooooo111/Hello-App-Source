@@ -1,6 +1,6 @@
 # Hello-App-Source
 
-为 AltLoad 2.2.0 提供的应用源。订阅本仓库 main 分支的 [source.json](../../raw/refs/heads/main/source.json) 原始 HTTPS 地址。应用源只提供发布信息和下载链接。签名及安装在设备上进行。
+为 AltLoad 2.2.0 提供的应用源。发布后订阅 main 分支的 [source.json](https://raw.githubusercontent.com/hellooooooo111/Hello-App-Source/refs/heads/main/source.json) 原始 HTTPS 地址。应用源只提供发布信息和下载链接。签名及安装在设备上进行。
 
 | 应用 | 上游 | 核验依据 |
 | --- | --- | --- |
