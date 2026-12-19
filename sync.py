@@ -68,11 +68,18 @@ def inspect_ipa(path, bundle):
         return result
 
 def get(url, api=False):
-    headers = {"User-Agent":"Hello-App-Source", "Accept":"application/vnd.github+json" if api else "application/octet-stream"}
+    accept = "application/vnd.github+json" if api else "application/octet-stream"
+    if url == INDEX:
+        accept = "application/json"
+    headers = {"User-Agent":"Hello-App-Source", "Accept":accept}
     req = urllib.request.Request(url,headers=headers)
     if api and os.getenv("GITHUB_TOKEN"):
         req.add_unredirected_header("Authorization", "Bearer " + os.environ["GITHUB_TOKEN"])
-    response = urllib.request.urlopen(req,timeout=90)
+    try:
+        response = urllib.request.urlopen(req,timeout=90)
+    except urllib.error.HTTPError as error:
+        print(f"{urlparse(url).hostname} HTTP {error.code}, {error.headers.get_content_type()}")
+        raise
     final = urlparse(response.url)
     if api:
         hosts={"api.github.com"}

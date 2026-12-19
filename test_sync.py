@@ -93,5 +93,17 @@ class SourceTests(unittest.TestCase):
         with self.assertRaises(ValueError): sync.kanju(h,index,path)
         self.assertEqual(len(h),1)
 
+    def test_vendor_requests_json_without_github_credentials(self):
+        with patch.dict(sync.os.environ, GITHUB_TOKEN="dummy"), patch("sync.urllib.request.urlopen") as open_url:
+            open_url.return_value.status = 200
+            open_url.return_value.url = sync.INDEX
+            sync.get(sync.INDEX)
+            req = open_url.call_args.args[0]
+            self.assertEqual(req.get_header("Accept"), "application/json")
+            self.assertFalse(req.has_header("Authorization"))
+            open_url.return_value.url = "https://example.org/fake"
+            with self.assertRaises(ValueError):
+                sync.get(sync.INDEX)
+
 if __name__=="__main__":
     unittest.main()
