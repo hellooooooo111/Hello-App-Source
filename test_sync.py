@@ -105,6 +105,14 @@ class SourceTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 sync.get(sync.INDEX)
 
+    def test_independent_check_only_for_the_exact_recent_pin(self):
+        now = 1800000000
+        h = [self.prev]
+        pin = self.prev["asset"]["sha256"]
+        self.assertTrue(sync.recent_kanju_check(h, f"{now-1} {pin}", now))
+        for value in ("", "broken", f"{now-21601} {pin}", f"{now+1} {pin}", f"{now} wrong"):
+            self.assertFalse(sync.recent_kanju_check(h, value, now))
+
     def test_require_matching_official_fallback_listings(self):
         def listing(version):
             return io.BytesIO(json.dumps(dict(object="site.app_downloads", items=[

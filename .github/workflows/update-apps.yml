@@ -27,6 +27,7 @@ jobs:
         id: feeds
         env:
           GITHUB_TOKEN: ${{ github.token }}
+          KANJU_VERIFIED: ${{ vars.KANJU_VERIFIED }}
         run: |
           failed=0
           for bundle in $(python3 -c 'import sync; print(*sync.CATALOG)'); do

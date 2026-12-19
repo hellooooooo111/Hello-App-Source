@@ -2,7 +2,7 @@
 
 [在 iPad 上添加到 AltLoad](https://hellooooooo111.github.io/Hello-App-Source/)
 
-为 AltLoad 2.2.0 提供的应用源。发布后订阅 main 分支的 [source.json](https://raw.githubusercontent.com/hellooooooo111/Hello-App-Source/refs/heads/main/source.json) 原始 HTTPS 地址。应用源只提供发布信息和下载链接。签名及安装在设备上进行。
+适用于 AltLoad 2.2.0 和 2.3.0。请订阅 main 分支的 [source.json](https://raw.githubusercontent.com/hellooooooo111/Hello-App-Source/refs/heads/main/source.json) 原始 HTTPS 地址。应用源只提供发布信息和下载链接。签名及安装在设备上进行。
 
 | 应用 | 上游 | 核验依据 |
 | --- | --- | --- |
@@ -14,6 +14,8 @@ GitHub Actions 每 6 小时在 UTC 00、06、12、18 时的第 17 分钟排队�
 [AltLoad 读取规则](https://github.com/mirazbakis/AltLoad/blob/v2.2.0/docs/SOURCES.md) 支持数字分段比较与签名团队后缀。打开客户端或下拉刷新后可查看更新，系统授权和安装需在设备端完成。静态校验不能证明应用安全、签名可用或存档兼容。升级前请先备份。
 
 ## 维护
+
+看剧 AI 主目录可能拒绝 GitHub 运行器的请求。此时尝试应用内列出的两个备用域名，仅在两条 iOS 记录相同时采用。若运行器仍收到 403，另一个独立检查任务可使用相同校验程序验证发布并提交两份 JSON。仓库变量 `KANJU_VERIFIED` 仅包含最近一次成功检查的 Unix 秒数及文件 SHA256。仅当记录不超过 6 小时且匹配现存摘要时，工作流会给出警告并沿用该验证结果。此记录不能批准新版本，过期或不匹配将报告失败。
 
 使用 Python 3.11 以上版本，无第三方运行依赖。运行 `python3 sync.py` 验证索引，`python3 -m unittest -v` 执行独立测试，`python3 sync.py --update` 获取上游版本。仅更新指定应用可加 `--only` 和原始 Bundle ID。
 

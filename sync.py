@@ -206,6 +206,13 @@ def kanju_index():
     print("Both official fallback listings agree")
     return copies[0]
 
+def recent_kanju_check(history, receipt, now):
+    """Only acknowledge a completed independent check for this exact digest."""
+    fields = receipt.split()
+    return bool(history and len(fields) == 2 and re.fullmatch(r"[0-9]{10}",fields[0])
+                and fields[1] == history[0]["asset"]["sha256"]
+                and 0 <= now-int(fields[0]) <= 6*3600)
+
 def kanju(history, index, local=None):
     item=kanju_listing(index)
     url=item["download_url"]
@@ -281,7 +288,15 @@ def run(root,update=False,only=None):
             if only and only!=bundle:
                 continue
             if bundle==KANJU:
-                changed=kanju(history,kanju_index())
+                try:
+                    index = kanju_index()
+                except urllib.error.HTTPError as error:
+                    if error.code != 403 or not recent_kanju_check(
+                            history, os.getenv("KANJU_VERIFIED",""), dt.datetime.now(dt.timezone.utc).timestamp()):
+                        raise
+                    print("::warning::Kanju denied runner access. Independent check within six hours matches the current digest. No metadata changed.")
+                    continue
+                changed=kanju(history,index)
             else:
                 changed = advance(bundle,history,latest(CATALOG[bundle][0]))
             print(bundle,history[0]["version"],"updated" if changed else "unchanged")
