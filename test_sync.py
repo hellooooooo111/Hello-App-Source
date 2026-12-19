@@ -105,5 +105,19 @@ class SourceTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 sync.get(sync.INDEX)
 
+    def test_require_matching_official_fallback_listings(self):
+        def listing(version):
+            return io.BytesIO(json.dumps(dict(object="site.app_downloads", items=[
+                dict(platform="ios", status="available", channel="IOS自签", version=version)
+            ])).encode())
+        denied = sync.urllib.error.HTTPError(sync.INDEX,403,"Forbidden",{},None)
+        with patch("sync.get", side_effect=[denied,listing("a"),listing("a")]) as fetch:
+            self.assertEqual(sync.kanju_listing(sync.kanju_index())["version"],"a")
+            self.assertEqual(tuple(c.args[0] for c in fetch.call_args_list),sync.INDEXES)
+        with patch("sync.get", side_effect=[denied,listing("a"),listing("b")]):
+            with self.assertRaises(ValueError): sync.kanju_index()
+        with patch("sync.get", side_effect=[io.BytesIO(b"bad json")]):
+            with self.assertRaises(ValueError): sync.kanju_index()
+
 if __name__=="__main__":
     unittest.main()

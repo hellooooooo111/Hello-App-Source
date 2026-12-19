@@ -7,6 +7,9 @@ from urllib.parse import urlparse
 ROOT = Path(__file__).resolve().parent
 KANJU = "com.h5.shell.aimovie.kanju"
 INDEX = "https://kanju.ai/v1/app-downloads"
+# Alternate origins advertised in the vendor's verified iOS build 60.
+MIRRORS = ("https://kanju1.com/v1/app-downloads", "https://kanju20.com/v1/app-downloads")
+INDEXES = (INDEX, *MIRRORS)
 CDN = r"https://eliteres\.fanruan\.com/office/\d{4}/\d{2}/\d{2}/[0-9a-f-]{36}\.ipa"
 CATALOG = {
     "com.xiaozhu.pvzhv": ("Dey410/PvZ-Hybrid-For-iOS", "植物大战僵尸杂交版",
@@ -69,7 +72,7 @@ def inspect_ipa(path, bundle):
 
 def get(url, api=False):
     accept = "application/vnd.github+json" if api else "application/octet-stream"
-    if url == INDEX:
+    if url in INDEXES:
         accept = "application/json"
     headers = {"User-Agent":"Hello-App-Source", "Accept":accept}
     req = urllib.request.Request(url,headers=headers)
@@ -83,7 +86,7 @@ def get(url, api=False):
     final = urlparse(response.url)
     if api:
         hosts={"api.github.com"}
-    elif url==INDEX or re.fullmatch(CDN,url):
+    elif url in INDEXES or re.fullmatch(CDN,url):
         hosts={urlparse(url).hostname}
         require(response.url==url,"unexpected provider redirect")
     else:
@@ -179,12 +182,32 @@ def advance(bundle, history, release, local=None):
     history.insert(0,dict(version=version,minimum=minimum,asset=meta,notes=notes))
     return True
 
-def kanju(history, index, local=None):
+def kanju_listing(index):
     require(index["object"]=="site.app_downloads", "unknown provider response")
     ios=[a for a in index["items"] if a.get("platform")=="ios" and a.get("status")=="available"
          and a.get("channel")=="IOS自签"]
     require(len(ios)==1, "ambiguous iOS listing")
-    item=ios[0]
+    return ios[0]
+
+def kanju_index():
+    try:
+        with get(INDEX) as f:
+            return json.load(f)
+    except urllib.error.HTTPError as error:
+        if error.code not in (403, 502, 503, 504):
+            raise
+    except TimeoutError:
+        pass
+    copies = []
+    for url in MIRRORS:
+        with get(url) as f:
+            copies.append(json.load(f))
+    require(kanju_listing(copies[0]) == kanju_listing(copies[1]), "conflicting iOS listings")
+    print("Both official fallback listings agree")
+    return copies[0]
+
+def kanju(history, index, local=None):
+    item=kanju_listing(index)
     url=item["download_url"]
     require(re.fullmatch(CDN,url) and url==item["metadata"]["download_url"], "unapproved IPA host or path")
     date=dt.datetime.fromisoformat(item["updated_at"]).date().isoformat()
@@ -258,8 +281,7 @@ def run(root,update=False,only=None):
             if only and only!=bundle:
                 continue
             if bundle==KANJU:
-                with get(INDEX) as f:
-                    changed=kanju(history,json.load(f))
+                changed=kanju(history,kanju_index())
             else:
                 changed = advance(bundle,history,latest(CATALOG[bundle][0]))
             print(bundle,history[0]["version"],"updated" if changed else "unchanged")
